@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# Generated data (regenerate with: python -m src.generate_data)
+data/raw/*.csv
+data/*.csv
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated outputs
+logs/*
+!logs/.gitkeep
+reports/figures/*
+!reports/figures/.gitkeep
+
+# Editor
+.vscode/
