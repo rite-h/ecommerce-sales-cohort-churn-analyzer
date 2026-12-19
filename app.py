@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from src.charts import plot_revenue_aov_trend
+from src.charts import (plot_category_breakdown, plot_cohort_heatmap, plot_revenue_aov_trend)
 from src.config import DB_PATH
 from src.queries import run_query
 
@@ -104,3 +104,47 @@ plt.close(fig)
 
 with st.expander("Show monthly data"):
     st.dataframe(monthly, hide_index=True)
+
+
+# --------------------------------------------------------------------------- #
+# Section 2: Cohort retention
+# --------------------------------------------------------------------------- #
+st.header("2. Cohort retention")
+st.caption("A cohort = customers whose first purchase was in the same month. "
+           "Cohorts are always computed on the full order history, so the date "
+           "and category filters above do not apply here.")
+
+retention = q("cohort_retention")
+max_months = st.slider("Months to show", 3, 24, 12)
+
+fig = plot_cohort_heatmap(retention, max_months=max_months)
+st.pyplot(fig)
+plt.close(fig)
+
+cohort_summary = q("cohort_summary").rename(columns={
+    "cohort_month": "Cohort", "cohort_size": "Customers",
+    "retention_m1": "Month 1 %", "retention_m3": "Month 3 %", "retention_m6": "Month 6 %"})
+with st.expander("Show cohort summary table"):
+    st.dataframe(cohort_summary, hide_index=True)
+
+# --------------------------------------------------------------------------- #
+# Section 3: Category and product performance
+# --------------------------------------------------------------------------- #
+st.header("3. Category and product performance")
+st.caption("The category dropdown is ignored for the comparison below so all "
+           "categories stay visible; the date range still applies.")
+
+cat_perf = q("category_performance", start_date=filters["start_date"], end_date=filters["end_date"])
+
+fig = plot_category_breakdown(cat_perf)
+st.pyplot(fig)
+plt.close(fig)
+
+st.subheader("Revenue vs margin segments")
+st.dataframe(cat_perf[["category", "revenue", "gross_profit", "margin_pct",
+                       "revenue_share_pct", "segment"]], hide_index=True)
+
+st.subheader("Top 10 products")
+products = q("product_performance", **filters).head(10)
+st.dataframe(products[["product_name", "category", "revenue", "units", "margin_pct"]],
+             hide_index=True)
