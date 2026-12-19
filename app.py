@@ -12,10 +12,10 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (plot_category_breakdown, plot_churn_distribution,
-                         plot_cohort_heatmap, plot_revenue_aov_trend)
+ plot_cohort_heatmap, plot_revenue_aov_trend)
 from src.config import DB_PATH
 from src.queries import run_query
-
+from src.recommendations import segment_recommendations, value_band
 st.set_page_config(page_title="E-Commerce Analyzer", page_icon="📊", layout="wide")
 
 
@@ -211,3 +211,39 @@ with tab_cohort:
                   y_label="Retention %", x_label="Months since first purchase")
     st.dataframe(cohort_rows[["months_since_first", "active_customers", "retention_pct"]],
                  hide_index=True)
+
+ 
+# --------------------------------------------------------------------------- #
+# Section 6: Recommendations per segment
+# --------------------------------------------------------------------------- #
+st.header("6. Retention and upsell recommendations")
+st.caption("Segments combine the churn tier (sidebar thresholds) with a value band: "
+           "High value = top 30% of customers by lifetime spend. Priority 1 = act first. "
+           "Upsell hints come from the category margin and revenue results above.")
+
+recs = segment_recommendations(churn_customers, cat_perf,
+                               watchlist_days=watchlist_days, dormant_days=dormant_days)
+
+st.dataframe(
+    recs[["priority", "segment", "customers", "pct_of_customers",
+          "lifetime_revenue", "avg_days_since_last_order"]],
+    hide_index=True)
+
+for _, r in recs.iterrows():
+    with st.expander(f"Priority {r['priority']}: {r['segment']} "
+                     f"({r['customers']:,} customers)"):
+        st.markdown(f"**Lifetime revenue at stake:** {r['lifetime_revenue']:,.0f}  \n"
+                    f"**Average days since last order:** {r['avg_days_since_last_order']:.0f}")
+        st.markdown(f"**Retention action:** {r['action']}")
+        st.markdown(f"**Upsell:** {r['upsell']}")
+
+st.subheader("Download a customer list")
+segment_choice = st.selectbox("Segment", recs["segment"].tolist())
+tier_name, band_name = [x.strip() for x in segment_choice.split("|")]
+export = churn_customers[
+    (churn_customers["churn_tier"] == tier_name)
+    & (churn_customers["spend_decile"].apply(value_band) == band_name)
+].sort_values("total_spend", ascending=False)
+st.write(f"{len(export):,} customers in this segment")
+st.download_button("Download CSV", export.to_csv(index=False).encode("utf-8"),
+                   file_name="segment_customers.csv", mime="text/csv")   
