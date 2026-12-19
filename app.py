@@ -23,8 +23,9 @@ STYLE = """
 <style>
 .block-container { padding-top: 2.2rem; max-width: 1180px; }
 h1 { font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0; }
+h1 a, h2 a, h3 a { display: none !important; }
 .kpi { background: #FFFFFF; border: 1px solid #E3DED3; border-left: 4px solid #0F766E;
-       border-radius: 6px; padding: 12px 16px; margin-bottom: 8px; }
+       border-radius: 6px; padding: 12px 16px; margin-bottom: 8px; min-height: 6.8rem; }
 .kpi .label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; color: #6B7280; }
 .kpi .value { font-size: 1.6rem; font-weight: 700; color: #1F2933; line-height: 1.35; }
 .kpi .sub { font-size: 0.78rem; color: #6B7280; }
