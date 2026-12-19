@@ -16,7 +16,7 @@ from src.config import DB_PATH, SQL_DIR
 
 _NAME_RE = re.compile(r"^--\s*name:\s*(\w+)\s*$", re.MULTILINE)
 _PARAMS = ("start_date", "end_date", "category",
-           "snapshot_date", "watchlist_days", "dormant_days")
+           "snapshot_date", "watchlist_days", "dormant_days", "customer_id")
 
 @lru_cache(maxsize=1)
 def _load_all() -> dict[str, str]:

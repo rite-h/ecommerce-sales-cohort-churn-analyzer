@@ -11,7 +11,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from src.charts import (plot_category_breakdown, plot_cohort_heatmap, plot_revenue_aov_trend)
+from src.charts import (plot_category_breakdown, plot_churn_distribution,
+                         plot_cohort_heatmap, plot_revenue_aov_trend)
 from src.config import DB_PATH
 from src.queries import run_query
 
@@ -148,3 +149,65 @@ st.subheader("Top 10 products")
 products = q("product_performance", **filters).head(10)
 st.dataframe(products[["product_name", "category", "revenue", "units", "margin_pct"]],
              hide_index=True)
+
+
+# --------------------------------------------------------------------------- #
+# Section 4: Churn risk and inactivity
+# --------------------------------------------------------------------------- #
+st.header("4. Churn risk and inactivity")
+st.caption(f"Tiers use the sidebar thresholds: Active = last order within {watchlist_days} days, "
+           f"Watchlist / At-Risk = up to {dormant_days} days, Dormant / Churned = longer. "
+           "Days are counted back from the last order date in the data. "
+           "Date and category filters do not apply here.")
+
+churn_params = dict(watchlist_days=watchlist_days, dormant_days=dormant_days)
+tier_summary = q("churn_tier_summary", **churn_params)
+churn_customers = q("customer_churn_tiers", **churn_params)
+
+tier_order = ["Active", "Watchlist / At-Risk", "Dormant / Churned"]
+by_tier = tier_summary.set_index("churn_tier").reindex(tier_order).fillna(0)
+
+tcols = st.columns(3)
+for col, tier in zip(tcols, tier_order):
+    row = by_tier.loc[tier]
+    col.metric(tier, f"{int(row['customers']):,}",
+               f"{row['pct_of_customers']:.1f}% of customers | {row['pct_of_revenue']:.1f}% of revenue",
+               delta_color="off")
+
+fig = plot_churn_distribution(churn_customers)
+st.pyplot(fig)
+plt.close(fig)
+
+with st.expander("Show tier summary table"):
+    st.dataframe(tier_summary, hide_index=True)
+
+# --------------------------------------------------------------------------- #
+# Section 5: Customer and cohort lookup
+# --------------------------------------------------------------------------- #
+st.header("5. Customer and cohort lookup")
+tab_customer, tab_cohort = st.tabs(["Customer lookup", "Cohort lookup"])
+
+with tab_customer:
+    customer_ids = sorted(churn_customers["customer_id"])
+    chosen = st.selectbox("Customer ID (type to search)", customer_ids)
+    row = churn_customers[churn_customers["customer_id"] == chosen].iloc[0]
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Churn tier", row["churn_tier"])
+    m2.metric("Orders", int(row["orders"]))
+    m3.metric("Lifetime spend", f"{row['total_spend']:,.2f}")
+    m4.metric("Days since last order", int(row["days_since_last_order"]))
+    st.caption(f"First order: {row['first_order_date']} | Last order: {row['last_order_date']} | "
+               f"Spend decile: {int(row['spend_decile'])} (1 = top 10% of customers)")
+    st.dataframe(q("customer_orders", customer_id=chosen), hide_index=True)
+
+with tab_cohort:
+    cohort_choice = st.selectbox("Cohort (first purchase month)",
+                                 sorted(retention["cohort_month"].unique()))
+    cohort_rows = retention[retention["cohort_month"] == cohort_choice]
+    size = int(cohort_rows["cohort_size"].iloc[0])
+    st.metric("Customers in cohort", f"{size:,}")
+    st.line_chart(cohort_rows.set_index("months_since_first")["retention_pct"],
+                  y_label="Retention %", x_label="Months since first purchase")
+    st.dataframe(cohort_rows[["months_since_first", "active_customers", "retention_pct"]],
+                 hide_index=True)
