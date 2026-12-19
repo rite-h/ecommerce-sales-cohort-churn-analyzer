@@ -51,7 +51,7 @@ python -m src.loader
 streamlit run app.py
 ```
 
-The dashboard builds the database automatically on first launch if it does not exist, so steps 4 can be skipped.
+The dashboard builds the database automatically on first launch if it does not exist, so step 4 can be skipped.
 
 Other useful commands:
 
@@ -102,12 +102,14 @@ Values are also normalised without dropping rows: whitespace trimmed, statuses l
 
 ## Dashboard
 
-1. **Overview:** KPI cards (revenue, orders, customers, AOV, repeat purchase rate) and the revenue and AOV trend.
-2. **Cohort retention:** heatmap and cohort summary table.
-3. **Category and product performance:** revenue vs margin, segment labels and the top 10 products.
-4. **Churn risk:** tier cards and the recency distribution, driven by the sidebar thresholds.
-5. **Customer and cohort lookup:** order history and tier for any customer, and the retention curve for any cohort.
-6. **Recommendations:** six segments (churn tier x value band), ranked by priority, each with a retention action and a category upsell hint, plus CSV export.
+A KPI strip (revenue, orders, customers, AOV, repeat buyers) sits above six tabs:
+
+1. **Sales:** monthly revenue and AOV trend with month-over-month growth.
+2. **Cohorts:** retention heatmap and a summary table (months 1, 3 and 6).
+3. **Products:** revenue vs margin by category with segment labels, and the top 10 products.
+4. **Churn:** tier cards and the recency distribution, driven by the sidebar thresholds.
+5. **Lookup:** order history and tier for any customer, and the retention curve for any cohort.
+6. **Actions:** six segments (churn tier x value band) ranked by priority, each with a retention action and a category upsell hint, plus CSV export.
 
 Sidebar filters: date range, category and the two inactivity thresholds.
 
