@@ -14,6 +14,18 @@ An end-to-end analytics project: it cleans messy order data, loads it into a rel
 - **Streamlit dashboard:** filters, KPI cards, charts, a customer and cohort lookup, and prioritised retention and upsell recommendations per segment, with CSV export.
 - **Automated tests:** 30 tests, including SQL tests that check results against a tiny hand-verifiable dataset.
 
+## Screenshots
+
+![Dashboard overview](docs/dashboard.png)
+
+| Cohort retention heatmap | Category revenue vs margin |
+|---|---|
+| ![Cohort heatmap](docs/cohort_retention_heatmap.png) | ![Category breakdown](docs/category_breakdown.png) |
+
+| Revenue and AOV trend | Churn distribution |
+|---|---|
+| ![Revenue trend](docs/revenue_aov_trend.png) | ![Churn distribution](docs/churn_distribution.png) |
+
 ## Architecture
 
 ```mermaid
